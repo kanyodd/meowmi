@@ -145,7 +145,8 @@ if $TARGET_USE_DYNAMIC_PARTITIONS; then
 fi
 
 if [ -d "$WORK_DIR/kernel" ]; then
-    KERNEL_BINS="boot.img dt.img dtbo.img init_boot.img vendor_boot.img"
+    # dtbo_lte.img is flashed by the target install-end.edify on LTE models
+    KERNEL_BINS="boot.img dt.img dtbo.img dtbo_lte.img init_boot.img vendor_boot.img"
 
     for f in $KERNEL_BINS; do
         [ ! -f "$WORK_DIR/kernel/$f" ] && continue

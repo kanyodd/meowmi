@@ -1,0 +1,4 @@
+id=kernel
+name=ArtisanKRNL kernel support
+author=ExtremeXT, At30c
+description=Adds the Exynos 990 ArtisanKRNL kernel, built from a pinned commit. Taken from ArtisanROM.

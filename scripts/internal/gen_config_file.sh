@@ -136,6 +136,7 @@ fi
 #     Integer containing the size in bytes of the target device boot partition size.
 #
 #   TARGET_DTBO_PARTITION_SIZE
+#   TARGET_DTBO_LTE_PARTITION_SIZE
 #     Integer containing the size in bytes of the target device dtbo partition size.
 #
 #   TARGET_INIT_BOOT_PARTITION_SIZE
@@ -505,6 +506,7 @@ fi
     GET_BUILD_VAR "TARGET_KEEP_ORIGINAL_SIGN" "false"
     GET_BUILD_VAR "TARGET_BOOT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_DTBO_PARTITION_SIZE" "none"
+    GET_BUILD_VAR "TARGET_DTBO_LTE_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_INIT_BOOT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_VENDOR_BOOT_PARTITION_SIZE" "none"
     GET_BUILD_VAR "TARGET_CACHE_PARTITION_SIZE" "none"
