@@ -20,6 +20,9 @@ fi
 # shellcheck disable=SC2317,SC2329
 _RECORD_PATCH_FAILURE()
 {
+    # The caller handles the failure itself
+    [ "$PATCH_OPTIONAL" ] && return 1
+
     local ENTRY="$*"
     ENTRY="${ENTRY//$SRC_DIR\//}"
     echo "[$(basename "$MODPATH")] ${ENTRY//$'\n'/ }" >> "$PATCH_FAILURES_FILE"

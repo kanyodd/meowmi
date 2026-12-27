@@ -88,7 +88,7 @@ if [ ! -f "$WORK_DIR/system/$UWB_JAR" ]; then
     return 0
 fi
 
-DECODE_APK "system" "$UWB_JAR" || return 0
+PATCH_OPTIONAL=true DECODE_APK "system" "$UWB_JAR" || return 0
 
 UWB_CALLBACK_PATH="$APKTOOL_DIR/system/${UWB_JAR//system\//}/$UWB_CALLBACK"
 if [ ! -f "$UWB_CALLBACK_PATH" ]; then
