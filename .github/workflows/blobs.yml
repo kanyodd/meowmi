@@ -8,8 +8,7 @@ on:
         type: string
         default: all
         required: true
-  schedule:
-    - cron: "0 12 * * *"
+  # No daily schedule in this fork: it would open PRs for devices that are not built here
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
