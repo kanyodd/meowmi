@@ -1,6 +1,6 @@
 # One UI 9 for the Galaxy Note 20 Ultra Exynos (c2s): port status
 
-EXPERIMENTAL. The source is merged and checked, but it was never built or booted.
+EXPERIMENTAL. It builds in CI, but it was never flashed or booted.
 
 Base: UN1CA `seventeen` (7fd566b0). Exynos 990 parts: ArtisanROM (b576e112), GPL-3.0. Main test phone: SM-N986B
 (`dtbo.img`); SM-N985F uses `dtbo_lte.img`, picked by `target/c2s/installer/install-end.edify`.
@@ -21,11 +21,18 @@ Base: UN1CA `seventeen` (7fd566b0). Exynos 990 parts: ArtisanROM (b576e112), GPL
   (camera libraries) and liboemcrypto (removed as in ArtisanROM, so Widevine is probably L3)
 - The SELinux filter on the real 30.0 mapping and the c2s vendor policy, with a stand-in for the platform policy
 
-## Only a build can tell
-- Smali and hex patches against the decoded source firmware, blobs taken from the stock N986B firmware
-- The kernel build, SELinux compilation with the real platform policy, final partition sizes
+## Built in CI (f7f1d169, 2026-12-27)
+- All modules, mods and APKs/JARs, the kernel and the signed flashable zip
+- Partitions (EROFS) take 9,424,007,168 of the 10,271,850,496 bytes in `group_basic`
+- That build skipped the UWB callback guard, because the One UI 9 init script has no `uwb_key` line. Use a later one
+
+## Not tested on a device
+- Boot, SELinux at run time, camera, S Pen, Bluetooth, modem, fingerprint, UWB
 
 ## Known behaviour
 - /data is NOT encrypted (`fileencryption=ice` is removed, as in ArtisanROM)
 - Not ported: camera, eden, midas, S Pen air actions, WFD, adaptive refresh rate
 - If the screen shows glitches or SurfaceFlinger crashes, try the skiaglthreaded props of exynos9820 miscs
+- OWE is on, Bluetooth A2DP SBM is off (the patch is for One UI 8.5, same as S10 and c2q)
+- S Pen files come from `b0qxxx`; `dm3qxxx` no longer has them
+- The app compaction tweak does not apply to this source firmware, so Samsung's default stays

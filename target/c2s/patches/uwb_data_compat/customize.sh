@@ -48,37 +48,32 @@ if ! grep -q -F '(allow system_server_30_0 uwb_data_file (file ' \
         >> "$WORK_DIR/vendor/$VENDOR_POLICY"
 fi
 
-# Written for Android 16: on Android 17 a mismatch below only costs UWB, so it must not stop the build.
+# Written for Android 16: on Android 17 a mismatch in the key setup only costs UWB. It must neither stop the
+# build nor skip the callback guard below, which protects system_server.
 # Both the c2s and current Samsung init scripts refer to /system/etc/uwb_key,
 # although the firmware actually ships the key in /vendor/etc. Keep the
 # framework-owned /data/uwb layout and source the key from its real location.
 if [ ! -f "$WORK_DIR/system/$UWB_INIT" ]; then
     LOGW "File not found: /system/$UWB_INIT"
-    return 0
-fi
-
-if [ ! -f "$WORK_DIR/vendor/etc/uwb_key" ]; then
+elif [ ! -f "$WORK_DIR/vendor/etc/uwb_key" ]; then
     LOGW "File not found: /vendor/etc/uwb_key"
-    return 0
-fi
+else
+    if grep -q -F 'copy /system/etc/uwb_key /data/uwb/Key' \
+            "$WORK_DIR/system/$UWB_INIT"; then
+        LOG "- Correcting the c2s UWB key source"
+        sed -i 's|copy /system/etc/uwb_key /data/uwb/Key|copy /vendor/etc/uwb_key /data/uwb/Key|' \
+            "$WORK_DIR/system/$UWB_INIT"
+    fi
 
-if grep -q -F 'copy /system/etc/uwb_key /data/uwb/Key' \
-        "$WORK_DIR/system/$UWB_INIT"; then
-    LOG "- Correcting the c2s UWB key source"
-    sed -i 's|copy /system/etc/uwb_key /data/uwb/Key|copy /vendor/etc/uwb_key /data/uwb/Key|' \
-        "$WORK_DIR/system/$UWB_INIT"
-fi
-
-if ! grep -q -F 'copy /vendor/etc/uwb_key /data/uwb/Key' \
-        "$WORK_DIR/system/$UWB_INIT"; then
-    LOGW "Could not configure the c2s UWB key source"
-    return 0
-fi
-
-if ! grep -q -F 'restorecon_recursive /data/uwb' \
-        "$WORK_DIR/system/$UWB_INIT"; then
-    sed -i '/mkdir \/data\/uwb\/ 775 system system encryption=None/a\    restorecon_recursive /data/uwb' \
-        "$WORK_DIR/system/$UWB_INIT"
+    if ! grep -q -F 'copy /vendor/etc/uwb_key /data/uwb/Key' \
+            "$WORK_DIR/system/$UWB_INIT"; then
+        LOGW "Could not configure the c2s UWB key source, /system/$UWB_INIT has:"
+        cat "$WORK_DIR/system/$UWB_INIT" >&2
+    elif ! grep -q -F 'restorecon_recursive /data/uwb' \
+            "$WORK_DIR/system/$UWB_INIT"; then
+        sed -i '/mkdir \/data\/uwb\/ 775 system system encryption=None/a\    restorecon_recursive /data/uwb' \
+            "$WORK_DIR/system/$UWB_INIT"
+    fi
 fi
 
 # A failed SamsungExtension construction must never leave an unguarded OEM
