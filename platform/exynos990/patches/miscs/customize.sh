@@ -160,3 +160,12 @@ if [ -f "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy" ] && \
         ! grep -q "^mremap:" "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy"; then
     printf "\nmremap: 1\n" >> "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy"
 fi
+
+# vendor_init may not set this unnamespaced prop on newer Android versions, which leaves the S Pen
+# sounds (SMPS) disabled: set it from the system partition instead, as in ArtisanROM
+if [ -d "$FW_DIR/$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")/system/system/media/audio/pensounds" ]; then
+    LOG_STEP_IN "- Enabling S Pen sounds"
+    SET_PROP "vendor" "ro.smps.enable" --delete
+    SET_PROP "system" "ro.smps.enable" "true"
+    LOG_STEP_OUT
+fi

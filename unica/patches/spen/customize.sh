@@ -33,16 +33,16 @@ else
         -type f -path '*/system/priv-app/AirCommand/AirCommand.apk' \
         -print -quit 2> /dev/null)"
 
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/app/AirGlance"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/app/LiveDrawing"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/default-permissions/default-permissions-com.samsung.android.service.aircommand.xml"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.app.readingglass.xml"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.service.aircommand.xml"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.service.airviewdictionary.xml"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/public.libraries-smps.samsung.txt"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/etc/sysconfig/airviewdictionaryservice.xml"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/lib64/libsmpsft.smps.samsung.so"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/media/audio/pensounds"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/app/AirGlance"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/app/LiveDrawing"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/default-permissions/default-permissions-com.samsung.android.service.aircommand.xml"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.app.readingglass.xml"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.service.aircommand.xml"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.service.airviewdictionary.xml"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/public.libraries-smps.samsung.txt"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/etc/sysconfig/airviewdictionaryservice.xml"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/lib64/libsmpsft.smps.samsung.so"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/media/audio/pensounds"
     if [ "$AIRCOMMAND_OVERRIDE" ]; then
         AIRCOMMAND_OVERRIDE_ROOT="${AIRCOMMAND_OVERRIDE%/system/priv-app/AirCommand/AirCommand.apk}"
         LOG "- Installing platform/device AirCommand compatibility package as final override"
@@ -50,10 +50,10 @@ else
             "system/priv-app/AirCommand/AirCommand.apk" \
             0 0 644 "u:object_r:system_file:s0"
     else
-        ADD_TO_WORK_DIR "dm3qxxx" "system" "system/priv-app/AirCommand"
+        ADD_TO_WORK_DIR "b0qxxx" "system" "system/priv-app/AirCommand"
     fi
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/priv-app/AirReadingGlass"
-    ADD_TO_WORK_DIR "dm3qxxx" "system" "system/priv-app/SmartEye"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/priv-app/AirReadingGlass"
+    ADD_TO_WORK_DIR "b0qxxx" "system" "system/priv-app/SmartEye"
     LOG_STEP_OUT
 fi
 

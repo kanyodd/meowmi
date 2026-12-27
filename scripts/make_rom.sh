@@ -84,6 +84,11 @@ PRINT_BUILD_OUTCOME()
     END_TIME="$(date +%s)"
     ESTIMATED="$((END_TIME - START_TIME))"
 
+    if [[ "$EXIT_CODE" != "0" ]] && [ "$PATCH_FAILURES_FILE" ] && [ -s "$PATCH_FAILURES_FILE" ]; then
+        LOGE "$(wc -l < "$PATCH_FAILURES_FILE") patches or files failed:"
+        cat "$PATCH_FAILURES_FILE" >&2
+    fi
+
     if [[ "$EXIT_CODE" != "0" ]]; then
         echo -n -e '\n\033[1;31m'"Build failed "
     else
@@ -173,8 +178,6 @@ if $BUILD_ROM; then
     if [ "$PATCH_FAILURES_FILE" ] && [ -s "$PATCH_FAILURES_FILE" ]; then
         # Still build the APKs to report smali errors as well
         (BUILD_APKS) || LOGE "Some APKs/JARs failed to build"
-        LOGE "$(wc -l < "$PATCH_FAILURES_FILE") patches failed:"
-        cat "$PATCH_FAILURES_FILE" >&2
         exit 1
     fi
 

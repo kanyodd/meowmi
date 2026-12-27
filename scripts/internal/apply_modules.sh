@@ -10,7 +10,7 @@ source "$SRC_DIR/scripts/utils/module_utils.sh" || exit 1
 # When PATCH_FAILURES_FILE is set, failed patches are recorded there and the remaining ones still run,
 # so that a single build reports all of them. make_rom.sh stops the build afterwards.
 if [ "$PATCH_FAILURES_FILE" ]; then
-    for f in ABORT APPLY_PATCH HEX_PATCH SMALI_PATCH; do
+    for f in ABORT ADD_TO_WORK_DIR APPLY_PATCH DECODE_APK HEX_PATCH SMALI_PATCH; do
         eval "_STRICT_$(declare -f "$f")"
         eval "$f() { _STRICT_$f \"\$@\" || _RECORD_PATCH_FAILURE \"$f\" \"\$@\"; }"
     done
