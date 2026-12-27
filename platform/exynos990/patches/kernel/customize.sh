@@ -44,16 +44,22 @@ BUILD_KERNEL_IMAGES()
 {
     PREPARE_KERNEL_SOURCE || return 1
 
+    # env -i: the ROM build variables must not leak into the kernel Makefiles
     LOG "- Building the kernel for $TARGET_CODENAME"
-    EVAL "cd \"$KERNEL_DIR\" && ./build.sh -m $TARGET_CODENAME -k y -r n" || return 1
+    EVAL "cd \"$KERNEL_DIR\" && env -i HOME=\"$HOME\" PATH=\"$PATH\" ./build.sh -m $TARGET_CODENAME -k y -r n" || return 1
     # The LTE models only need their own device tree overlay
     LOG "- Building the device tree overlay for ${TARGET_CODENAME}lte"
-    EVAL "cd \"$KERNEL_DIR\" && ./build.sh -m ${TARGET_CODENAME}lte -k n -r n -d y" || return 1
+    EVAL "cd \"$KERNEL_DIR\" && env -i HOME=\"$HOME\" PATH=\"$PATH\" ./build.sh -m ${TARGET_CODENAME}lte -k n -r n -d y" || return 1
 
     EVAL "mkdir -p \"$KERNEL_IMAGES\"" || return 1
     EVAL "cp -f \"$KERNEL_DIR/build/out/$TARGET_CODENAME/boot.img\" \"$KERNEL_IMAGES/boot.img\"" || return 1
     EVAL "cp -f \"$KERNEL_DIR/build/out/$TARGET_CODENAME/dtbo.img\" \"$KERNEL_IMAGES/dtbo.img\"" || return 1
     EVAL "cp -f \"$KERNEL_DIR/build/out/${TARGET_CODENAME}lte/dtbo.img\" \"$KERNEL_IMAGES/dtbo_lte.img\"" || return 1
+
+    # The source, objects and toolchain take several GB that the CI runner needs later
+    if [ "$GITHUB_ACTIONS" = "true" ]; then
+        EVAL "rm -rf \"$KERNEL_DIR\"" || return 1
+    fi
 }
 
 # CHECK_KERNEL_IMAGE <file> <magic> <partition size>

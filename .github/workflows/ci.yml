@@ -220,7 +220,7 @@ jobs:
 
 
       - name: Restore or download target firmware
-        if: matrix.target == 'x1q' || matrix.target == 'beyond2lte'
+        if: matrix.target == 'x1q' || matrix.target == 'beyond2lte' || matrix.target == 'c2s'
         uses: ./.github/actions/firmware
         with:
           firmware: ${{ env.TARGET_FIRMWARE }}
