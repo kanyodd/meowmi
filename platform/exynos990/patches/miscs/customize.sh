@@ -143,3 +143,20 @@ LOG_STEP_OUT
 # The Exynos 990 vendor has Keymaster 4.0, which has no IRemotelyProvisionedComponent.
 # Without this keystore2 fails instead of using the Keymaster attestation (from platform/exynos9820).
 SET_PROP "product" "remote_provisioning.tee.rkp_only" "0"
+
+# Android 17 libui.so blocks Gralloc2/3Mapper when android_get_device_api_level() > 35, and this vendor only has
+# mapper 2.1: NOP the three b.gt guards. From platform/exynos9820, which uses the same source firmware.
+LOG "- Patching libui.so to allow Gralloc2Mapper on API 37"
+HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c0071ac030054" "1f8c00711f2003d5"
+HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c0071ac050054" "1f8c00711f2003d5"
+HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c00716c000054" "1f8c00711f2003d5"
+
+# Fix ACodec::reconfigEncoder4OtherApps FORTIFY crash (fread 512 into 255-byte buffer), from platform/exynos9820
+HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+    "02408052e30314aae41f8052" "c21f8052e30314aae41f8052"
+
+# The OMX service needs mremap for the Android 17 allocator
+if [ -f "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy" ] && \
+        ! grep -q "^mremap:" "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy"; then
+    printf "\nmremap: 1\n" >> "$WORK_DIR/vendor/etc/seccomp_policy/mediacodec.policy"
+fi

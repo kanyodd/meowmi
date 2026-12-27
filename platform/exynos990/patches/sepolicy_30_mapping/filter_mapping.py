@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drop types that no policy file declares from the 30.0 mapping files.
+"""Drop names that no policy file declares from the 30.0 mapping files.
 
 The files come from an SM8250 port, so they name Qualcomm types an Exynos source does not have; secilc
 rejects the whole policy for one unknown name. Usage: filter_mapping.py <policy dir>... -- <mapping>...
@@ -10,6 +10,7 @@ import sys
 
 DECL = re.compile(r"^\((?:type|typeattribute|typealias) ([^\s()]+)\)", re.M)
 SET = re.compile(r"^\(typeattributeset ([^\s()]+_30_0) \(([^()]*)\)\)$")
+EXPAND = re.compile(r"^\(expandtypeattribute \(([^\s()]+)\)")
 
 split = sys.argv.index("--")
 mappings = [pathlib.Path(p) for p in sys.argv[split + 1:]]
@@ -23,6 +24,11 @@ for f in policy | set(mappings):
 for path in mappings:
     out, dropped = [], 0
     for line in path.read_text().splitlines():
+        # attributes of the SM8250 vendor that this one does not declare
+        m = SET.match(line) or EXPAND.match(line)
+        if m and m.group(1) not in declared:
+            dropped += 1
+            continue
         m = SET.match(line)
         if m:
             names = m.group(2).split()
@@ -33,4 +39,4 @@ for path in mappings:
             line = "(typeattributeset %s (%s))" % (m.group(1), " ".join(keep))
         out.append(line)
     path.write_text("\n".join(out) + "\n")
-    print("%s: %d undeclared type(s) dropped" % (path.name, dropped))
+    print("%s: %d undeclared name(s) dropped" % (path.name, dropped))
