@@ -135,7 +135,7 @@ jobs:
 
       - name: Free up workflow space
         run: |
-          curl -L -o util_free_space.sh https://raw.githubusercontent.com/apache/arrow/main/ci/scripts/util_free_space.sh
+          curl -fL --retry 8 --retry-delay 10 --retry-all-errors -o util_free_space.sh https://raw.githubusercontent.com/apache/arrow/main/ci/scripts/util_free_space.sh
           sed -i 's/sudo apt purge/sudo apt-get purge/g' util_free_space.sh
           chmod +x util_free_space.sh
           ./util_free_space.sh
