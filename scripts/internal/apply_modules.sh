@@ -7,6 +7,24 @@ set -e
 #[
 source "$SRC_DIR/scripts/utils/module_utils.sh" || exit 1
 
+# When PATCH_FAILURES_FILE is set, failed patches are recorded there and the remaining ones still run,
+# so that a single build reports all of them. make_rom.sh stops the build afterwards.
+if [ "$PATCH_FAILURES_FILE" ]; then
+    for f in ABORT APPLY_PATCH HEX_PATCH SMALI_PATCH; do
+        eval "_STRICT_$(declare -f "$f")"
+        eval "$f() { _STRICT_$f \"\$@\" || _RECORD_PATCH_FAILURE \"$f\" \"\$@\"; }"
+    done
+    unset f
+fi
+
+# shellcheck disable=SC2317,SC2329
+_RECORD_PATCH_FAILURE()
+{
+    local ENTRY="$*"
+    ENTRY="${ENTRY//$SRC_DIR\//}"
+    echo "[$(basename "$MODPATH")] ${ENTRY//$'\n'/ }" >> "$PATCH_FAILURES_FILE"
+}
+
 APPLY_MODULE()
 {
     local MODPATH="$1"

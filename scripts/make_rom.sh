@@ -127,6 +127,12 @@ if $BUILD_ROM; then
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
+    # In CI, collect every failed patch in one run instead of stopping at the first one
+    if [ "$GITHUB_ACTIONS" = "true" ]; then
+        export PATCH_FAILURES_FILE="$OUT_DIR/patch_failures.txt"
+        rm -f "$PATCH_FAILURES_FILE"
+    fi
+
     if [ ! -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" ] || [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/.extracted" ]; then
         if [ ! -f "$ODIN_DIR/$SOURCE_FIRMWARE_PATH/.downloaded" ] || [ ! -f "$ODIN_DIR/$TARGET_FIRMWARE_PATH/.downloaded" ]; then
             LOG_STEP_IN true "Downloading required firmwares"
@@ -162,6 +168,14 @@ if $BUILD_ROM; then
         LOG_STEP_IN true "Applying ROM mods"
         "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/unica/mods" || exit 1
         LOG_STEP_OUT
+    fi
+
+    if [ "$PATCH_FAILURES_FILE" ] && [ -s "$PATCH_FAILURES_FILE" ]; then
+        # Still build the APKs to report smali errors as well
+        (BUILD_APKS) || LOGE "Some APKs/JARs failed to build"
+        LOGE "$(wc -l < "$PATCH_FAILURES_FILE") patches failed:"
+        cat "$PATCH_FAILURES_FILE" >&2
+        exit 1
     fi
 
     BUILD_APKS
