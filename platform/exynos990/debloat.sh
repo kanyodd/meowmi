@@ -10,7 +10,6 @@
 PRODUCT_DEBLOAT+="
 overlay/SoftapOverlay6GHz
 overlay/SoftapOverlayDualAp
-overlay/SoftapOverlayOWE
 "
 
 # StorageShare (kSMBd)
