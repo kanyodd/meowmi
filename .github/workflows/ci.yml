@@ -28,10 +28,18 @@ on:
           - beyond1lte
           - beyond2lte
           - beyondx
+      exynos990:
+        description: Galaxy Note 20 series (exynos990)
+        required: true
+        default: none
+        type: choice
+        options:
+          - none
+          - c2s
       gofile:
         description: Upload the ROM to GoFile
         required: false
-        default: true
+        default: false
         type: boolean
       huggingface:
         description: Upload the ROM to Hugging Face
@@ -81,6 +89,7 @@ jobs:
         env:
           SM8250: ${{ inputs.sm8250 || 'none' }}
           EXYNOS9820: ${{ inputs.exynos9820 || 'none' }}
+          EXYNOS990: ${{ inputs.exynos990 || 'none' }}
         run: |
           targets=()
           case "$SM8250" in
@@ -93,6 +102,7 @@ jobs:
             all) targets+=(beyond0lte beyond1lte beyond2lte beyondx) ;;
             *) targets+=("$EXYNOS9820") ;;
           esac
+          [ "$EXYNOS990" = "none" ] || targets+=("$EXYNOS990")
           if [ "${#targets[@]}" -eq 0 ] && [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "::error::Select at least one device to build"
             exit 1
@@ -142,6 +152,7 @@ jobs:
             ota
             unica
             platform/exynos9820
+            platform/exynos990
             platform/sm8250
             target/${{ matrix.target }}
 
@@ -180,8 +191,8 @@ jobs:
         run: |
           sudo apt update
           sudo env DEBIAN_FRONTEND=noninteractive apt install -yq \
-            attr ccache clang ffmpeg jq libbrotli-dev libbz2-dev \
-            libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
+            attr bc bison ccache clang cpio ffmpeg flex jq libbrotli-dev libbz2-dev \
+            libgtest-dev libprotobuf-dev libssl-dev libunwind-dev libpcre2-dev \
             libzstd-dev lld protobuf-compiler webp
           sudo apt install -yq linux-modules-extra-$(uname -r) || echo "Runner kernel modules are already supplied or unavailable"
           sudo modprobe erofs || true
