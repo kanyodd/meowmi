@@ -1,0 +1,4 @@
+id=mali_p010
+name=Mali P010 import
+author=GMNevz, kanyodd
+description=Fixes apps crashing on HDR video (Instagram). Ported from ArtisanROM 7a4f180f.
