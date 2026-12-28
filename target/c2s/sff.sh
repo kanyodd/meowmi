@@ -14,3 +14,7 @@ SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS=TRUE
 
 # SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO is not set here on purpose: ArtisanROM lists ArcSoft nodes that need
 # its camera module, which is not ported yet (docs/c2s-port.md)
+
+# The donor AirCommand only knows the "builtin" and "sticky" S Pen types: with the stock "canvas" it gets no BLE
+# driver and crashes. The vendor copy of this file is patched in patches/spen_ble
+SEC_FLOATING_FEATURE_COMMON_CONFIG_BLE_SPEN_SPEC=builtin,button,airmotion

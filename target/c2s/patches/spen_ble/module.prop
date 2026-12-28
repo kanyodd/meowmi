@@ -1,0 +1,4 @@
+id=spen_ble
+name=S Pen BLE type
+author=kanyodd
+description=Sets the S Pen BLE type in the vendor floating features to one AirCommand knows.
