@@ -1,0 +1,12 @@
+# KernelSU module boot stages, see patches/ksu_modules/customize.sh. Nothing happens until the manager app has
+# installed /data/adb/ksud.
+on post-fs-data
+    start logd
+    exec u:r:ksu:s0 root -- /data/adb/ksud post-fs-data
+
+# Not "on nonencrypted" as in KernelSU: "boot" is always triggered
+on boot
+    exec u:r:ksu:s0 root -- /data/adb/ksud services
+
+on property:sys.boot_completed=1
+    exec u:r:ksu:s0 root -- /data/adb/ksud boot-completed

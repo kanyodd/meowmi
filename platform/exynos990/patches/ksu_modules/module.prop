@@ -1,0 +1,4 @@
+id=ksu_modules
+name=KernelSU module boot stages
+author=kanyodd
+description=Runs the KernelSU module stages from a real init file.
