@@ -151,6 +151,11 @@ HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c0071ac030054" "1f8c00711
 HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c0071ac050054" "1f8c00711f2003d5"
 HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "1f8c00716c000054" "1f8c00711f2003d5"
 
+# Surface::disconnect clears the generation number, so ACodec cannot attach the buffers of an OMX decoder to a new
+# surface: X shows a playback error and other players stall for 2 s. NOP the store (same fix as At30c/HyOS990)
+HEX_PATCH "$WORK_DIR/system/system/lib64/libgui.so" \
+    "7fa212397f8a03b968320e39" "7fa212391f2003d568320e39"
+
 # Fix ACodec::reconfigEncoder4OtherApps FORTIFY crash (fread 512 into 255-byte buffer), from platform/exynos9820
 HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
     "02408052e30314aae41f8052" "c21f8052e30314aae41f8052"
