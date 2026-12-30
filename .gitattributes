@@ -45,3 +45,4 @@ target/t2s/patches/variants/vendor/** binary
 *.dlc binary
 platform/sm8250/mods/miracle/fancam/vendor/** binary
 platform/sm8250/patches/wfd_smartview_fix/system/** binary
+target/c2s/patches/google_sans/files/system/fonts/** binary
